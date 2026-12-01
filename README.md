@@ -45,7 +45,7 @@ Linux/macOS 激活命令为 `source .venv/bin/activate`，其余命令相同。
 `init_env.py` 生成随机 Django 密钥、Fernet 密钥和 PostgreSQL 密码；已存在 `.env` 时不会覆盖。
 创建的 Token 只在本地终端显示，请自行保管，不要提交到 Git。
 
-默认 `DB_HOST` 为空，使用 SQLite，可在本地运行接口。
+默认 `DB_HOST` 为空，使用 SQLite，可运行接口和快速测试。
 **生产和并发运行必须使用 PostgreSQL；SQLite 不提供本项目所需的行锁，不能验证并发轮换正确性。**
 本地启动 `runserver` 不会自动启动 Celery 定时任务；完整运行使用下面的 Docker Compose。
 
@@ -173,9 +173,13 @@ python -m pip check
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py migrate --noinput
+python manage.py test --verbosity 2
 ```
 
-`requirements.txt` 锁定运行依赖版本。
+测试包含 CRUD、鉴权、加密、输入验证、真实 TCP 监听与端口关闭、探测超时、错误响应耗时、
+任务回滚、12 点边界、重复任务去重、零实例分组、历史快照、PostgreSQL 并发轮换。
+SQLite 自动跳过依赖真实行锁的并发测试；GitHub Actions 使用 PostgreSQL 执行完整测试。
+`requirements.txt` 锁定运行依赖版本；`requirements.in` 记录直接依赖的版本范围。
 
 ## 目录
 
@@ -187,6 +191,7 @@ inventory/views.py      CRUD、鉴权、探测和统计查询
 inventory/tasks.py      密码轮换、每日统计
 inventory/middleware.py 请求耗时
 inventory/migrations/   可提交的数据库迁移
+inventory/tests/        行为与并发测试
 scripts/init_env.py     安全生成本地环境配置
 compose.yaml            PostgreSQL + Redis + Web + Worker + Beat
 ```

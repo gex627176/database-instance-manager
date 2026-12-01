@@ -9,4 +9,3 @@ celerybeat-schedule*
 task_plan.md
 findings.md
 progress.md
-inventory/tests

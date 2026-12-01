@@ -1,0 +1,8 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4
+celery[redis]>=5.5,<6
+cryptography>=44
+psycopg[binary]>=3.2,<4
+python-dotenv>=1,<2
+tzdata
+gunicorn>=23; sys_platform != 'win32'
